@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Thai Phrases">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2F6B5A"/>
+      <stop offset="1" stop-color="#1F4A3D"/>
+    </linearGradient>
+  </defs>
+
+  <!-- background -->
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+
+  <!-- the wai: pressed palms + head, the Thai greeting -->
+  <g fill="#F7F3EB">
+    <!-- head -->
+    <circle cx="256" cy="168" r="44"/>
+    <!-- palms pressed together, leaf/flame silhouette -->
+    <path d="M256 226
+             C 214 262, 188 312, 188 356
+             C 188 388, 220 404, 256 404
+             C 292 404, 324 388, 324 356
+             C 324 312, 298 262, 256 226 Z"/>
+  </g>
+
+  <!-- center seam between the palms -->
+  <path d="M256 244 L256 392" stroke="#1F4A3D" stroke-width="6" stroke-linecap="round" opacity="0.55"/>
+
+  <!-- sun accent dot -->
+  <circle cx="256" cy="356" r="10" fill="#C8761F"/>
+</svg>

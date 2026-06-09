@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Thai Phrases — Flashcards</title>
+  <meta name="description" content="A practical Thai phrase reference and flashcard drill for frequent visitors to Thailand." />
+
+  <!-- Theme & mobile web app -->
+  <meta name="theme-color" content="#F7F3EB" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#1F1D1A" media="(prefers-color-scheme: dark)" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Thai Phrases" />
+
+  <!-- Icons -->
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icon.svg" />
+
+  <!-- Open Graph / social -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Thai Phrases — Flashcards" />
+  <meta property="og:description" content="A practical Thai phrase reference and flashcard drill for frequent visitors to Thailand." />
+  <meta property="og:image" content="icon.svg" />
+  <meta name="twitter:card" content="summary" />
+
+  <!-- Fonts: Sarabun for Thai, Fraunces for display, Inter for body -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&family=Inter:wght@400;500;600&family=Sarabun:wght@400;500;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <header class="header">
+    <div class="header__inner">
+      <h1 class="header__title">Phrases <span class="header__title-th">วลี</span></h1>
+      <p class="header__sub">A practical Thai reference. Tap any phrase to drill it as a flashcard.</p>
+    </div>
+  </header>
+
+  <nav class="categories" id="categories" aria-label="Phrase categories">
+    <!-- buttons injected by JS -->
+  </nav>
+
+  <main class="content">
+    <div class="toolbar">
+      <div class="search">
+        <svg class="search__icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"/>
+          <path d="m21 21-4.3-4.3"/>
+        </svg>
+        <input id="searchInput" class="search__input" type="search" inputmode="search" enterkeyhint="search" placeholder="Search English, Thai, or sound…" aria-label="Search phrases" autocomplete="off" autocapitalize="none" spellcheck="false" />
+        <button id="searchClear" class="search__clear" type="button" aria-label="Clear search" hidden>×</button>
+      </div>
+    </div>
+    <section class="phrase-list" id="phraseList" aria-live="polite">
+      <!-- phrase rows injected by JS -->
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>Always end sentences with <span class="footer__particle">krap</span> (men) or <span class="footer__particle">ka</span> (women). Tones are forgiving — context carries the conversation.</p>
+  </footer>
+
+  <!-- Flashcard overlay -->
+  <div class="flashcard" id="flashcard" role="dialog" aria-modal="true" aria-label="Flashcard" hidden>
+    <button class="flashcard__close" id="closeBtn" aria-label="Close flashcard">×</button>
+    <button class="flashcard__fav" id="fcFav" type="button" aria-label="Save to favorites" aria-pressed="false">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 2.6l2.9 6 6.5.9-4.7 4.6 1.1 6.5L12 18.5 6.2 21.6l1.1-6.5L2.6 9.5l6.5-.9z"/>
+      </svg>
+    </button>
+
+    <div class="flashcard__meta">
+      <span class="flashcard__category" id="fcCategory"></span>
+      <span class="flashcard__counter" id="fcCounter"></span>
+    </div>
+
+    <div class="flashcard__stage" id="fcStage" tabindex="0" role="button" aria-label="Reveal answer">
+      <p class="flashcard__english" id="fcEnglish"></p>
+
+      <div class="flashcard__answer" id="fcAnswer">
+        <p class="flashcard__thai" id="fcThai"></p>
+        <p class="flashcard__pron" id="fcPron"></p>
+        <button class="flashcard__audio" id="fcAudio" type="button" aria-label="Play Thai pronunciation" hidden>
+          <svg class="flashcard__audio-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M11 5 6 9H2v6h4l5 4V5z"/>
+            <path class="flashcard__audio-wave" d="M15.5 8.5a5 5 0 0 1 0 7"/>
+            <path class="flashcard__audio-wave" d="M19 5a9 9 0 0 1 0 14"/>
+          </svg>
+          <span class="flashcard__audio-label">Hear it</span>
+        </button>
+        <p class="flashcard__tip" id="fcTip"></p>
+      </div>
+
+      <p class="flashcard__hint" id="fcHint">Tap or press space to reveal</p>
+    </div>
+
+    <div class="flashcard__nav">
+      <button class="flashcard__navbtn" id="prevBtn" aria-label="Previous phrase">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+      <button class="flashcard__navbtn" id="nextBtn" aria-label="Next phrase">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 18l6-6-6-6"/></svg>
+      </button>
+    </div>
+
+    <p class="flashcard__shortcuts">← → navigate · space to flip · P to hear · esc to close</p>
+  </div>
+
+  <script src="phrases.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
