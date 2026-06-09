@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Thai Phrases">
+  <defs>
+    <linearGradient id="bgm" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2F6B5A"/>
+      <stop offset="1" stop-color="#1F4A3D"/>
+    </linearGradient>
+  </defs>
+
+  <!-- full-bleed background for maskable safe zone -->
+  <rect width="512" height="512" fill="url(#bgm)"/>
+
+  <!-- wai symbol, scaled into the maskable safe zone (~80%) -->
+  <g fill="#F7F3EB" transform="translate(256 268) scale(0.78) translate(-256 -268)">
+    <circle cx="256" cy="168" r="44"/>
+    <path d="M256 226
+             C 214 262, 188 312, 188 356
+             C 188 388, 220 404, 256 404
+             C 292 404, 324 388, 324 356
+             C 324 312, 298 262, 256 226 Z"/>
+  </g>
+
+  <path d="M256 252 L256 384" stroke="#1F4A3D" stroke-width="6" stroke-linecap="round" opacity="0.5" transform="translate(256 268) scale(0.78) translate(-256 -268)"/>
+  <circle cx="256" cy="346" r="9" fill="#C8761F" transform="translate(256 268) scale(0.78) translate(-256 -268)"/>
+</svg>

@@ -7,16 +7,30 @@
   <meta name="description" content="A practical Thai phrase reference and flashcard drill for frequent visitors to Thailand." />
 
   <!-- Theme & mobile web app -->
-  <meta name="theme-color" content="#F7F3EB" media="(prefers-color-scheme: light)" />
-  <meta name="theme-color" content="#1F1D1A" media="(prefers-color-scheme: dark)" />
+  <meta name="theme-color" id="metaTheme" content="#F7F3EB" />
   <meta name="color-scheme" content="light dark" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Thai Phrases" />
 
+  <!-- Resolve theme before first paint to avoid a flash -->
+  <script>
+    (function () {
+      try {
+        var pref = localStorage.getItem('thai-phrases:theme') || 'system';
+        var dark = pref === 'dark' || (pref === 'system' && window.matchMedia &&
+          window.matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+      } catch (e) {
+        document.documentElement.dataset.theme = 'light';
+      }
+    })();
+  </script>
+
   <!-- Icons -->
   <link rel="icon" href="icon.svg" type="image/svg+xml" />
-  <link rel="apple-touch-icon" href="icon.svg" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <link rel="manifest" href="manifest.json" />
 
   <!-- Open Graph / social -->
   <meta property="og:type" content="website" />
@@ -35,11 +49,23 @@
 <body>
 
   <header class="header">
+    <button class="theme-toggle" id="themeToggle" type="button" aria-label="Theme"></button>
     <div class="header__inner">
       <h1 class="header__title">Phrases <span class="header__title-th">วลี</span></h1>
       <p class="header__sub">A practical Thai reference. Tap any phrase to drill it as a flashcard.</p>
     </div>
   </header>
+
+  <button class="daily" id="dailyPhrase" type="button" hidden>
+    <span class="daily__inner">
+      <span class="daily__label">✨ Phrase of the day</span>
+      <span class="daily__main">
+        <span class="daily__en" id="dailyEn"></span>
+        <span class="daily__th" id="dailyTh"></span>
+      </span>
+      <span class="daily__pron" id="dailyPron"></span>
+    </span>
+  </button>
 
   <nav class="categories" id="categories" aria-label="Phrase categories">
     <!-- buttons injected by JS -->
@@ -55,6 +81,22 @@
         <input id="searchInput" class="search__input" type="search" inputmode="search" enterkeyhint="search" placeholder="Search English, Thai, or sound…" aria-label="Search phrases" autocomplete="off" autocapitalize="none" spellcheck="false" />
         <button id="searchClear" class="search__clear" type="button" aria-label="Clear search" hidden>×</button>
       </div>
+      <div class="studybar">
+        <div class="progress" role="group" aria-label="Learning progress">
+          <div class="progress__track"><div class="progress__fill" id="progressFill"></div></div>
+          <span class="progress__label" id="progressLabel"></span>
+        </div>
+        <div class="studybar__actions">
+          <button class="studybar__btn" id="studyBtn" type="button">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3l14 9-14 9V3z"/></svg>
+            Study
+          </button>
+          <button class="studybar__btn studybar__btn--primary" id="shuffleBtn" type="button">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3h5v5"/><path d="M4 20 21 3"/><path d="M21 16v5h-5"/><path d="m15 15 6 6"/><path d="M4 4l5 5"/></svg>
+            Shuffle
+          </button>
+        </div>
+      </div>
     </div>
     <section class="phrase-list" id="phraseList" aria-live="polite">
       <!-- phrase rows injected by JS -->
@@ -62,7 +104,23 @@
   </main>
 
   <footer class="footer">
-    <p>Always end sentences with <span class="footer__particle">krap</span> (men) or <span class="footer__particle">ka</span> (women). Tones are forgiving — context carries the conversation.</p>
+    <details class="guide">
+      <summary class="guide__summary">
+        <span>How to read the sounds</span>
+        <svg class="guide__chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+      </summary>
+      <div class="guide__body">
+        <p class="guide__intro">Marks above vowels show the <strong>tone</strong> — the pitch you say it on. Thai has five:</p>
+        <ul class="guide__tones">
+          <li><span class="guide__mark">a</span> mid <span class="guide__hint">flat, steady</span></li>
+          <li><span class="guide__mark">à</span> low <span class="guide__hint">low &amp; level</span></li>
+          <li><span class="guide__mark">â</span> falling <span class="guide__hint">high → low, like “nooo”</span></li>
+          <li><span class="guide__mark">á</span> high <span class="guide__hint">pitched up</span></li>
+          <li><span class="guide__mark">ǎ</span> rising <span class="guide__hint">dips then rises, like a question</span></li>
+        </ul>
+        <p class="guide__note">End sentences with <span class="footer__particle">krap</span> (men) or <span class="footer__particle">ka</span> (women) to stay polite. Tones are forgiving — context carries the conversation.</p>
+      </div>
+    </details>
   </footer>
 
   <!-- Flashcard overlay -->
@@ -80,23 +138,30 @@
     </div>
 
     <div class="flashcard__stage" id="fcStage" tabindex="0" role="button" aria-label="Reveal answer">
-      <p class="flashcard__english" id="fcEnglish"></p>
-
-      <div class="flashcard__answer" id="fcAnswer">
-        <p class="flashcard__thai" id="fcThai"></p>
-        <p class="flashcard__pron" id="fcPron"></p>
-        <button class="flashcard__audio" id="fcAudio" type="button" aria-label="Play Thai pronunciation" hidden>
-          <svg class="flashcard__audio-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M11 5 6 9H2v6h4l5 4V5z"/>
-            <path class="flashcard__audio-wave" d="M15.5 8.5a5 5 0 0 1 0 7"/>
-            <path class="flashcard__audio-wave" d="M19 5a9 9 0 0 1 0 14"/>
-          </svg>
-          <span class="flashcard__audio-label">Hear it</span>
-        </button>
-        <p class="flashcard__tip" id="fcTip"></p>
+      <div class="flashcard__card" id="fcCard">
+        <div class="flashcard__face flashcard__face--front">
+          <p class="flashcard__english" id="fcEnglish"></p>
+          <p class="flashcard__hint" id="fcHint">Tap or press space to reveal</p>
+        </div>
+        <div class="flashcard__face flashcard__face--back">
+          <p class="flashcard__thai" id="fcThai"></p>
+          <p class="flashcard__pron" id="fcPron"></p>
+          <button class="flashcard__audio" id="fcAudio" type="button" aria-label="Play Thai pronunciation" hidden>
+            <svg class="flashcard__audio-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M11 5 6 9H2v6h4l5 4V5z"/>
+              <path class="flashcard__audio-wave" d="M15.5 8.5a5 5 0 0 1 0 7"/>
+              <path class="flashcard__audio-wave" d="M19 5a9 9 0 0 1 0 14"/>
+            </svg>
+            <span class="flashcard__audio-label">Hear it</span>
+          </button>
+          <p class="flashcard__tip" id="fcTip"></p>
+        </div>
       </div>
+    </div>
 
-      <p class="flashcard__hint" id="fcHint">Tap or press space to reveal</p>
+    <div class="flashcard__rating" id="fcRating" aria-hidden="true">
+      <button class="flashcard__rate flashcard__rate--learning" id="rateLearning" type="button" disabled>Still learning</button>
+      <button class="flashcard__rate flashcard__rate--known" id="rateKnown" type="button" disabled>Got it</button>
     </div>
 
     <div class="flashcard__nav">
@@ -113,5 +178,12 @@
 
   <script src="phrases.js"></script>
   <script src="script.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('sw.js').catch(function () { /* offline support unavailable */ });
+      });
+    }
+  </script>
 </body>
 </html>

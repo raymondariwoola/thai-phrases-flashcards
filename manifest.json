@@ -1,0 +1,19 @@
+{
+  "name": "Thai Phrases — Flashcards",
+  "short_name": "Thai Phrases",
+  "description": "A practical Thai phrase reference and flashcard drill for frequent visitors to Thailand.",
+  "lang": "en",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F7F3EB",
+  "theme_color": "#F7F3EB",
+  "categories": ["education", "travel", "reference"],
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "icon.svg", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

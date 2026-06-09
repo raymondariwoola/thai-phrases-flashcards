@@ -1,8 +1,13 @@
 // Thai phrases data
-// Each phrase: { thai, english, pron, badge (optional), tip (optional) }
-// badge values: "essential" | "useful" | "emergency"
+//
+// Public API (read-only): window.ThaiPhrases = { version, categories }
+//   categories: { [key]: { name, icon, items: Item[] } }
+//   Item:       { thai, english, pron, badge?, tip? }
+//   badge values: "essential" | "useful" | "emergency"
+(function (global) {
+  'use strict';
 
-const PHRASES = {
+  const CATEGORIES = {
   greetings: {
     name: "Greetings",
     icon: "👋",
@@ -147,4 +152,19 @@ const PHRASES = {
       { thai: "โรงพยาบาล", english: "Hospital", pron: "roong phá-yaa-baan" }
     ]
   }
-};
+  };
+
+  // Recursively freeze the dataset so it stays read-only at runtime.
+  function deepFreeze(obj) {
+    Object.getOwnPropertyNames(obj).forEach(function (key) {
+      const value = obj[key];
+      if (value && typeof value === 'object') deepFreeze(value);
+    });
+    return Object.freeze(obj);
+  }
+
+  global.ThaiPhrases = Object.freeze({
+    version: 1,
+    categories: deepFreeze(CATEGORIES)
+  });
+})(typeof window !== 'undefined' ? window : this);
