@@ -181,7 +181,27 @@
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', function () {
-        navigator.serviceWorker.register('sw.js').catch(function () { /* offline support unavailable */ });
+        // updateViaCache:'none' stops the browser from serving a stale sw.js,
+        // so new service worker versions are always picked up.
+        navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' })
+          .then(function (reg) {
+            // Check for a newer service worker right away and whenever the
+            // page regains focus (covers long-lived mobile tabs).
+            reg.update();
+            document.addEventListener('visibilitychange', function () {
+              if (document.visibilityState === 'visible') reg.update();
+            });
+          })
+          .catch(function () { /* offline support unavailable */ });
+
+        // When a new service worker takes control, reload once so the latest
+        // code is shown — no manual hard refresh needed, including on mobile.
+        var refreshing = false;
+        navigator.serviceWorker.addEventListener('controllerchange', function () {
+          if (refreshing) return;
+          refreshing = true;
+          window.location.reload();
+        });
       });
     }
   </script>
